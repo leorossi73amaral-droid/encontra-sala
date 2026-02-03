@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Localizador de Salas</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        h2 { color: #2c3e50; margin-bottom: 1.5rem; }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover { background-color: #219150; }
+        #resultado {
+            margin-top: 1.5rem;
+            text-align: left;
+            padding: 15px;
+            border-radius: 10px;
+            background: #e8f5e9;
+            display: none;
+        }
+        .destaque { font-weight: bold; color: #27ae60; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📍 Onde é minha sala?</h2>
+    <input type="text" id="salaInput" placeholder="Ex: S-302-2 ou L-105" autofocus>
+    <button onclick="decifrarSala()">Localizar</button>
+
+    <div id="resultado"></div>
+</div>
+
+<script>
+function decifrarSala() {
+    const input = document.getElementById('salaInput').value.trim().toUpperCase();
+    const resultDiv = document.getElementById('resultado');
+    
+    if (!input) return;
+
+    // Regex para capturar os grupos: Prefixo-Andar/Numero-Sufixo
+    // Ex: S-302-2 -> [S], [302], [2]
+    const partes = input.split('-');
+    
+    let tipo = partes[0] === 'S' ? 'Sala' : (partes[0] === 'L' ? 'Laboratório' : 'Local');
+    let miolo = partes[1] || "";
+    let sufixo = partes[2];
+
+    if (miolo.length < 3) {
+        resultDiv.innerHTML = "❌ Formato inválido. Tente algo como S-302-2";
+        resultDiv.style.display = 'block';
+        return;
+    }
+
+    let andarOriginal = miolo.charAt(0);
+    let numSala = miolo.substring(1);
+    let localizacao = "";
+
+    // Lógica do Sufixo/Bloco
+    if (sufixo === undefined) {
+        localizacao = "no <span class='destaque'>Bloco B</span>";
+    } else if (sufixo === '0') {
+        localizacao = "no <span class='destaque'>Piso Vermelho</span>";
+    } else {
+        localizacao = `no <span class='destaque'>Bloco A, ${sufixo}º andar</span>`;
+    }
+
+    resultDiv.innerHTML = `
+        <p>✅ <b>Identificado!</b></p>
+        <p>Tipo: ${tipo}</p>
+        <p>Andar da sala: ${andarOriginal}º andar</p>
+        <p>Número: ${numSala}</p>
+        <p>Onde: ${localizacao}</p>
+	<p>De nada, Ana!</p>
+    `;
+    resultDiv.style.display = 'block';
+}
+</script>
+
+</body>
+</html>
